@@ -32,7 +32,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends nasm binutils file
       - name: make all
         run: make all
-      - name: Test BMB.OS AI Engine reference implementation\n        run: python3 -m unittest discover -s ai-engine/tests -v\n      - name: AI Engine demo smoke test\n        run: python3 ai-engine/demo.py\n      - name: AI Engine benchmark smoke test\n        run: python3 ai-engine/benchmark.py\n      - name: Test signed update manager
+      - name: Build and test native C++ engine\n        run: |\n          cmake -S ai-engine/native -B ai-engine/native/build\n          cmake --build ai-engine/native/build\n          ctest --test-dir ai-engine/native/build --output-on-failure\n          ai-engine/native/build/bmb_native_demo\n      - name: Test BMB.OS AI Engine reference implementation\n        run: python3 -m unittest discover -s ai-engine/tests -v\n      - name: AI Engine demo smoke test\n        run: python3 ai-engine/demo.py\n      - name: AI Engine benchmark smoke test\n        run: python3 ai-engine/benchmark.py\n      - name: Test signed update manager
         run: python3 -m unittest discover -s update-system/tests -v
       - name: Test native runtime discovery and adapter contract
         run: python3 -m unittest discover -s compute-engine/runtime/tests -v
