@@ -6,12 +6,22 @@ add_library(bmb_driver_core
   core/registry.cpp
   x86/pci.cpp
   x86/acpi.cpp
+  x86/acpi_root.cpp
+  x86/madt.cpp
+  x86/pic.cpp
+  x86/pit.cpp
 )
 target_include_directories(bmb_driver_core PUBLIC core x86)
 add_executable(bmb_driver_tests tests/test_registry.cpp)
 target_link_libraries(bmb_driver_tests PRIVATE bmb_driver_core)
 add_executable(bmb_x86_discovery_tests x86/tests/test_discovery.cpp)
 target_link_libraries(bmb_x86_discovery_tests PRIVATE bmb_driver_core)
+add_executable(bmb_x86_interrupt_timer_tests x86/tests/test_interrupt_timer.cpp)
+target_link_libraries(bmb_x86_interrupt_timer_tests PRIVATE bmb_driver_core)
+add_executable(bmb_x86_acpi_root_tests x86/tests/test_acpi_root.cpp)
+target_link_libraries(bmb_x86_acpi_root_tests PRIVATE bmb_driver_core)
 enable_testing()
 add_test(NAME bmb_driver_tests COMMAND bmb_driver_tests)
-add_test(NAME bmb_x86_discovery_tests COMMAND bmb_x86_discovery_tests)\nadd_test(NAME bmb_x86_interrupt_timer_tests COMMAND bmb_x86_interrupt_timer_tests)
+add_test(NAME bmb_x86_discovery_tests COMMAND bmb_x86_discovery_tests)
+add_test(NAME bmb_x86_interrupt_timer_tests COMMAND bmb_x86_interrupt_timer_tests)
+add_test(NAME bmb_x86_acpi_root_tests COMMAND bmb_x86_acpi_root_tests)
