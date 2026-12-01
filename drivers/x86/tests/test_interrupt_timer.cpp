@@ -1,10 +1,10 @@
 #include "madt.hpp"
 #include "pic.hpp"
 #include "pit.hpp"
-#include <array>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 using namespace bmb::drivers::x86;
 static void put32(std::vector<std::byte>& b,std::size_t p,std::uint32_t v){for(int i=0;i<4;++i)b[p+i]=std::byte((v>>(i*8))&255);}
@@ -17,8 +17,10 @@ int main(){
  MadtInfo info;assert(parse_madt(m,info));assert(info.local_apics.size()==1&&info.local_apics[0].apic_id==7);assert(info.io_apics.size()==1&&info.io_apics[0].address==0xFEC00000);
  m[53]=std::byte{1};assert(!parse_madt(m,info));
  std::vector<std::pair<std::uint16_t,std::uint8_t>> writes;
- std::uint8_t master_mask=0xFF,slave_mask=0xFF;\n Pic8259 pic([&](std::uint16_t p){return p==0x21?master_mask:slave_mask;},[&](auto p,auto v){writes.emplace_back(p,v);if(p==0x21)master_mask=v;else if(p==0xA1)slave_mask=v;});
- assert(pic.remap(0x20,0x28));assert(writes.size()==10);assert((writes[2]==std::pair<std::uint16_t,std::uint8_t>(0x21,0x20)));\n pic.mask_irq(1,false);assert((master_mask&2)==0);pic.mask_irq(9,true);assert((slave_mask&2)!=0);
+ std::uint8_t master_mask=0xFF,slave_mask=0xFF;
+ Pic8259 pic([&](std::uint16_t p){return p==0x21?master_mask:slave_mask;},[&](auto p,auto v){writes.emplace_back(p,v);if(p==0x21)master_mask=v;else if(p==0xA1)slave_mask=v;});
+ assert(pic.remap(0x20,0x28));assert(writes.size()==10);assert((writes[2]==std::pair<std::uint16_t,std::uint8_t>(0x21,0x20)));
+ pic.mask_irq(1,false);assert((master_mask&2)==0);pic.mask_irq(9,true);assert((slave_mask&2)!=0);
  writes.clear();Pit8254 pit([&](auto p,auto v){writes.emplace_back(p,v);});
  std::uint16_t d=0;assert(Pit8254::divisor_for_hz(100,d)&&d>11900&&d<12000);assert(!Pit8254::divisor_for_hz(0,d));assert(pit.configure_channel0(100));assert(writes.size()==3&&writes[0].first==0x43);
  return 0;
