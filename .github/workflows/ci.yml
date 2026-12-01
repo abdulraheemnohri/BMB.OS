@@ -38,7 +38,17 @@ jobs:
           cmake --build ai-engine/native/build
           ctest --test-dir ai-engine/native/build --output-on-failure
           ai-engine/native/build/bmb_native_demo
-      - name: Test transformer reference runtime\n        run: python3 -m unittest discover -s ai-engine/transformer/tests -v\n      - name: Transformer demo smoke test\n        run: python3 ai-engine/transformer/demo.py\n      - name: Test BMB.OS AI Engine reference implementation\n        run: python3 -m unittest discover -s ai-engine/tests -v\n      - name: AI Engine demo smoke test\n        run: python3 ai-engine/demo.py\n      - name: AI Engine benchmark smoke test\n        run: python3 ai-engine/benchmark.py\n      - name: Test signed update manager
+      - name: Test transformer reference runtime
+        run: python3 -m unittest discover -s ai-engine/transformer/tests -v
+      - name: Transformer demo smoke test
+        run: python3 ai-engine/transformer/demo.py
+      - name: Test BMB.OS AI Engine reference implementation
+        run: python3 -m unittest discover -s ai-engine/tests -v
+      - name: AI Engine demo smoke test
+        run: python3 ai-engine/demo.py
+      - name: AI Engine benchmark smoke test
+        run: python3 ai-engine/benchmark.py
+      - name: Test signed update manager
         run: python3 -m unittest discover -s update-system/tests -v
       - name: Test native runtime discovery and adapter contract
         run: python3 -m unittest discover -s compute-engine/runtime/tests -v
