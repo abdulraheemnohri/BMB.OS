@@ -1,5 +1,6 @@
 #include "tensor.hpp"
-#include <stdexcept>\n#include <cstdint>
+#include <stdexcept>
+#include <cstdint>
 #include <cmath>
 #include <algorithm>
 namespace bmb {
