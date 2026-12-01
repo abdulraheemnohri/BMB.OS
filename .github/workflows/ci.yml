@@ -38,6 +38,13 @@ jobs:
           cmake --build ai-engine/native/build
           ctest --test-dir ai-engine/native/build --output-on-failure
           ai-engine/native/build/bmb_native_demo
+      - name: Build and test driver core
+        run: |
+          cmake -S drivers -B build/drivers
+          cmake --build build/drivers
+          ctest --test-dir build/drivers --output-on-failure
+      - name: Validate driver catalogue
+        run: python3 -m json.tool drivers/catalog/device-families.json > /dev/null
       - name: Test transformer reference runtime
         run: python3 -m unittest discover -s ai-engine/transformer/tests -v
       - name: Transformer demo smoke test
