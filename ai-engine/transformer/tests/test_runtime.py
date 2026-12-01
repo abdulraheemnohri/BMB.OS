@@ -1,5 +1,5 @@
 import sys,pathlib,unittest,tempfile,json,os
-sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[2]))
 from transformer.math_ops import softmax,norm
 from transformer.tokenizer import Tokenizer
 from transformer.runtime import forward,forward_sequence,greedy,generate,KVCache
