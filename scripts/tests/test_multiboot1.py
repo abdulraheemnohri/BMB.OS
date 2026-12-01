@@ -1,7 +1,7 @@
 import struct
 import unittest
 
-from check_multiboot1 import MAGIC, find_header
+from scripts.check_multiboot1 import MAGIC, find_header
 
 
 def header(flags: int = 3) -> bytes:
