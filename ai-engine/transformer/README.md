@@ -1,5 +1,8 @@
 # BMB.OS Transformer Reference Runtime
 
-Small, dependency-free educational transformer inference pipeline (single layer, decoder-style) with embedding, positional encoding, attention, residuals, normalization, feed-forward, tokenizer and JSON weights. Model weights must be trusted JSON files; no code is executed. It is not a production model format or optimized runtime.
+Dependency-free educational decoder-only transformer reference. Includes a greedy longest-piece/BPE-merge tokenizer (not GPT-2 byte-level or SentencePiece), causal single-head sequence attention, explicit bounded KV cache, feed-forward block, greedy autoregressive generation and bounded JSON model validation.
 
-Run: `python3 -m unittest discover -s ai-engine/transformer/tests -v` and `python3 ai-engine/transformer/demo.py`.
+This is deliberately a toy format, not a production LLM runtime. It has no multi-head attention, RoPE, trained checkpoint compatibility, binary quantized weights, optimized kernels, GPU/NPU backend or streaming sampler. Generation recomputes the prefix for clarity rather than using incremental cached decoding; the KV cache API demonstrates the data structure but is not yet used to accelerate generation.
+
+Run tests: `python3 -m unittest discover -s ai-engine/transformer/tests -v`
+Run demo: `python3 ai-engine/transformer/demo.py`
