@@ -32,6 +32,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends nasm binutils file
       - name: make all
         run: make all
+      - name: Test signed update manager
+        run: python3 -m unittest discover -s update-system/tests -v
       - name: make check-all
         run: make check-all
       - name: Build Phase 6 (06-zero-app-os, pure NASM)
