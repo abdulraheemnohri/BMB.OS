@@ -1,0 +1,69 @@
+name: BMB.OS signed update release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    environment: bmbos-release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM toolchain
+        run: sudo apt-get update && sudo apt-get install -y nasm binutils openssl python3
+      - name: Build existing bare-metal kernel
+        run: make os
+      - name: Run updater unit tests
+        run: python3 -m unittest discover -s update-system/tests -v
+      - name: Prepare signed release assets
+        env:
+          SIGNING_KEY: ${{ secrets.BMBOS_ED25519_PRIVATE_KEY }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${INPUT_VERSION:-${REF_NAME}}"
+          VERSION="${VERSION#v}"
+          test -n "$VERSION"
+          mkdir -p dist
+          cp build/asm-llm-os.elf dist/kernel.elf
+          python3 - "$VERSION" <<'PY'
+          import hashlib, json, pathlib, sys, datetime
+          version=sys.argv[1]
+          artifact=pathlib.Path("dist/kernel.elf").read_bytes()
+          manifest={
+            "schema":1, "version":version, "channel":"stable",
+            "released_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "kernel":{
+              "url":f"https://github.com/${{ github.repository }}/releases/download/v{version}/kernel.elf",
+              "size":len(artifact), "sha256":hashlib.sha256(artifact).hexdigest()
+            }
+          }
+          pathlib.Path("dist/bmbos-manifest.json").write_text(json.dumps(manifest,sort_keys=True,separators=(",",":"))+"\n")
+          PY
+          test -n "$SIGNING_KEY"
+          printf '%s\n' "$SIGNING_KEY" > dist/signing-private.pem
+          openssl pkeyutl -sign -inkey dist/signing-private.pem -rawin \
+            -in dist/bmbos-manifest.json -out dist/bmbos-manifest.json.sig
+          rm -f dist/signing-private.pem
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION="${INPUT_VERSION:-${REF_NAME}}"
+          VERSION="${VERSION#v}"
+          gh release create "v$VERSION" dist/kernel.elf dist/bmbos-manifest.json \
+            dist/bmbos-manifest.json.sig --title "BMB.OS v$VERSION" \
+            --notes "Signed BMB.OS Multiboot kernel release. Verify with the pinned Ed25519 public key."

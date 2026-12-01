@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "channel": "stable",
+  "released_at": "2026-12-01T00:00:00Z",
+  "kernel": {
+    "url": "https://github.com/abdulraheemnohri/BMB.OS/releases/download/v0.1.0/kernel.elf",
+    "size": 123456,
+    "sha256": "replace-with-64-character-lowercase-sha256"
+  }
+}
