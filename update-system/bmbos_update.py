@@ -106,6 +106,29 @@ menuentry 'BMB.OS slot B' --id bmbos-B {
 }
 """
 
+def ensure_grub_saved_default(defaults_file: pathlib.Path = pathlib.Path("/etc/default/grub")) -> None:
+    if not defaults_file.exists():
+        raise UpdateError(f"GRUB defaults file not found: {defaults_file}")
+    original = defaults_file.read_text()
+    lines = original.splitlines()
+    found = False
+    updated = []
+    for line in lines:
+        if line.startswith("GRUB_DEFAULT="):
+            updated.append('GRUB_DEFAULT=saved')
+            found = True
+        else:
+            updated.append(line)
+    if not found:
+        updated.append('GRUB_DEFAULT=saved')
+    replacement = "\\n".join(updated) + "\\n"
+    backup = defaults_file.with_suffix(defaults_file.suffix + ".bmbos-backup")
+    if not backup.exists():
+        shutil.copy2(defaults_file, backup)
+    tmp = defaults_file.with_suffix(defaults_file.suffix + ".tmp")
+    tmp.write_text(replacement)
+    os.replace(tmp, defaults_file)
+
 def install(data: dict, kernel: bytes, boot_root: pathlib.Path, state_file: pathlib.Path,
             grub_fragment: pathlib.Path, dry_run: bool = False) -> str:
     state = load_state(state_file)
@@ -122,8 +145,7 @@ def install(data: dict, kernel: bytes, boot_root: pathlib.Path, state_file: path
         os.replace(temp_name, slot / "kernel.elf")
     finally:
         if os.path.exists(temp_name): os.unlink(temp_name)
-    grub_fragment.parent.mkdir(parents=True, exist_ok=True)
-    grub_fragment.write_text(grub_script(boot_root))
+    ensure_grub_saved_default()\n    grub_fragment.parent.mkdir(parents=True, exist_ok=True)\n    grub_fragment.write_text(grub_script(boot_root))
     grub_fragment.chmod(0o755)
     subprocess.run(["grub-mkconfig", "-o", "/boot/grub/grub.cfg"], check=True)
     # grub-reboot selects a one-shot entry; the stable default remains untouched.
