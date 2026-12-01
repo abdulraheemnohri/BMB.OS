@@ -1,18 +1,20 @@
 # x86 discovery primitives (host-testable)
 
-This milestone implements PCI configuration mechanism #1 read-only enumeration primitives and bounded ACPI validation.
+This milestone implements read-only PCI configuration mechanism #1 enumeration and bounded ACPI validation/discovery helpers.
 
 ## PCI
 - Dependency-injected port-I/O callbacks; host tests never execute privileged IN/OUT instructions.
-- Validates B/D/F and aligned configuration offsets.
-- Reads vendor/device, command/status, class/revision and header type; enumeration honors the multifunction bit.
-- No bus mastering, BAR allocation, MMIO mapping or production driver binding.
+- Validates B/D/F and aligned configuration offsets; enumeration honors the multifunction bit.
+- Decodes already-read I/O, 32-bit, below-1MiB and 64-bit BAR descriptors, including prefetchability.
+- BAR decoding is strictly non-destructive: it does not write all-ones, size BARs, enable decode/bus mastering, allocate resources or map MMIO.
+- No production driver binding.
 
 ## ACPI
 - Validates RSDP legacy and extended checksums and SDT length/checksum.
+- find_rsdp_in_region scans a caller-supplied, already-mapped region at 16-byte physical alignment and returns the physical address only.
 - The bounded RSDT/XSDT parser validates payload alignment, rejects zero/duplicate entries and decodes 32/64-bit physical addresses explicitly as little-endian.
 - MADT parsing reports enabled Local APIC processors, I/O APIC descriptors and representable Local APIC address overrides.
-- All parsers consume already-mapped bounded byte spans. They do not discover/map physical memory or dereference returned physical addresses.
+- Parsers do not map physical memory or dereference returned physical addresses. The kernel must supply a validated mapped region.
 
 ## Interrupt and timer primitives
 - PIC 8259 remapping and mask updates use injected port-I/O callbacks. Callers must serialize accesses.
@@ -26,6 +28,6 @@ cmake --build build/drivers
 ctest --test-dir build/drivers --output-on-failure
 ```
 
-These are host-testable foundations, not kernel integration. The NASM kernel does not yet discover/map ACPI physical memory, traverse firmware tables in its own address space, program APIC/IOAPIC MMIO, install IRQ stubs, issue PIC/APIC EOI, or run a PIT interrupt handler. Do not unmask interrupts until IDT, stack discipline, EOI path, routing and device handlers are integrated.
+These are host-testable foundations, not full kernel integration. The NASM kernel already has a minimal 32-vector exception IDT and its own PIT/RDTSC timing path, but this C++ library is not linked into that kernel. The C++ PIC/PIT helpers do not install IDT IRQ stubs, issue EOI from live interrupt handlers, or enable interrupts. Do not unmask IRQs until IDT, stack discipline, EOI handling, routing and device handlers are integrated.
 
-A parsed PCI identity is not proof that a device can be driven. BAR sizing/allocation, MMIO mapping, DMA/IOMMU, firmware, interrupt routing and teardown remain separate engineering work.
+A parsed PCI identity or BAR base is not proof that a device can be driven. BAR sizing/allocation, MMIO mapping, DMA/IOMMU, firmware, interrupt routing and teardown remain separate engineering work.
