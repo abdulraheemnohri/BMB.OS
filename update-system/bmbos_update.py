@@ -145,7 +145,9 @@ def install(data: dict, kernel: bytes, boot_root: pathlib.Path, state_file: path
         os.replace(temp_name, slot / "kernel.elf")
     finally:
         if os.path.exists(temp_name): os.unlink(temp_name)
-    ensure_grub_saved_default()\n    grub_fragment.parent.mkdir(parents=True, exist_ok=True)\n    grub_fragment.write_text(grub_script(boot_root))
+    ensure_grub_saved_default()
+    grub_fragment.parent.mkdir(parents=True, exist_ok=True)
+    grub_fragment.write_text(grub_script(boot_root))
     grub_fragment.chmod(0o755)
     subprocess.run(["grub-mkconfig", "-o", "/boot/grub/grub.cfg"], check=True)
     # grub-reboot selects a one-shot entry; the stable default remains untouched.
