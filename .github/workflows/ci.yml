@@ -34,6 +34,12 @@ jobs:
         run: make all
       - name: Test signed update manager
         run: python3 -m unittest discover -s update-system/tests -v
+      - name: Test Universal Compute Engine scheduler
+        run: python3 -m unittest discover -s compute-engine/tests -v
+      - name: Validate compute capability schema
+        run: python3 -m json.tool compute-engine/capabilities.json > /dev/null
+      - name: Scheduler demo smoke test
+        run: python3 compute-engine/scheduler.py --demo
       - name: Test universal hardware inventory
         run: python3 -m unittest discover -s hardware-support/tests -v
       - name: Validate hardware support matrix
