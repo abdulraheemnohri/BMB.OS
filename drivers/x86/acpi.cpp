@@ -19,8 +19,10 @@ bool valid_rsdp(std::span<const std::byte> b) noexcept {
  return true;
 }
 std::optional<std::uint64_t> find_rsdp_in_region(std::span<const std::byte> region,std::uint64_t base) noexcept {
- for(std::size_t offset=0;offset<=region.size()&&region.size()-offset>=20;) {
-  if(((base+offset)&15u)==0 && valid_rsdp(region.subspan(offset))) return base+offset;
+ const std::size_t first=static_cast<std::size_t>((16u-(base&15u))&15u);
+ for(std::size_t offset=first;offset<=region.size()&&region.size()-offset>=20;) {
+  if(base>std::numeric_limits<std::uint64_t>::max()-offset) return std::nullopt;
+  if(valid_rsdp(region.subspan(offset))) return base+offset;
   if(offset>std::numeric_limits<std::size_t>::max()-16) break;
   offset+=16;
  }
