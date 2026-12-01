@@ -1,6 +1,7 @@
 #include "madt.hpp"
 #include "acpi.hpp"
-#include <cstring>\n#include <utility>
+#include <cstring>
+#include <utility>
 namespace bmb::drivers::x86 {
 namespace {
 template<class T> bool read_at(std::span<const std::byte> b,std::size_t off,T& v) noexcept {
