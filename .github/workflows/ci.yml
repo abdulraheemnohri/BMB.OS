@@ -34,6 +34,12 @@ jobs:
         run: make all
       - name: Test signed update manager
         run: python3 -m unittest discover -s update-system/tests -v
+      - name: Test universal hardware inventory
+        run: python3 -m unittest discover -s hardware-support/tests -v
+      - name: Validate hardware support matrix
+        run: python3 -m json.tool hardware-support/support-matrix.json > /dev/null
+      - name: Smoke-test hardware inventory CLI
+        run: python3 hardware-support/probe.py --json > /tmp/bmbos-hardware.json
       - name: make check-all
         run: make check-all
       - name: Build Phase 6 (06-zero-app-os, pure NASM)
