@@ -1,6 +1,7 @@
 #include "acpi.hpp"
 #include <algorithm>
 #include <cstring>
+#include <limits>
 namespace bmb::drivers::x86 {
 bool checksum_ok(std::span<const std::byte> b) noexcept {
  std::uint8_t sum=0; for(auto x:b) sum=std::uint8_t(sum+std::to_integer<std::uint8_t>(x)); return sum==0;
@@ -16,6 +17,14 @@ bool valid_rsdp(std::span<const std::byte> b) noexcept {
   return checksum_ok(b.first(len));
  }
  return true;
+}
+std::optional<std::uint64_t> find_rsdp_in_region(std::span<const std::byte> region,std::uint64_t base) noexcept {
+ for(std::size_t offset=0;offset<=region.size()&&region.size()-offset>=20;) {
+  if(((base+offset)&15u)==0 && valid_rsdp(region.subspan(offset))) return base+offset;
+  if(offset>std::numeric_limits<std::size_t>::max()-16) break;
+  offset+=16;
+ }
+ return std::nullopt;
 }
 bool parse_sdt_header(std::span<const std::byte> b,AcpiTable& out) noexcept {
  if(b.size()<36) return false;
