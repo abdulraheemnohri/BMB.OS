@@ -92,9 +92,9 @@ def system_profile(cpu, pci, nets):
     android=cpu["android"]
     server_hints=("server","poweredge","proliant","thinksystem","rack","virtual machine","amazon ec2")
     text=(dmi_vendor+" "+dmi_product).lower()
-    server=any(x in text for x in server_hints) or len(nets)>1
+    chassis=read_text(ROOT/"sys/class/dmi/id/chassis_type")\n    server=any(x in text for x in server_hints) or chassis in ("17","23","28","29","30")
     return {"form_factor":"mobile-or-embedded" if android else "server-or-virtualized" if server or virt else "desktop-or-workstation",
-        "dmi_vendor":dmi_vendor or None,"dmi_product":dmi_product or None,
+        "dmi_vendor":dmi_vendor or None,"dmi_product":dmi_product or None,"dmi_chassis_type":chassis or None,
         "virtualized_hint":virt}
 
 def build_report():
