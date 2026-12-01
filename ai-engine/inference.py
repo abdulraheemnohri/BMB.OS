@@ -1,6 +1,10 @@
 """Simple reference graph executor with no dynamic code loading."""
-from .tensor import Tensor
-from .model import validate_descriptor
+try:
+    from .tensor import Tensor
+    from .model import validate_descriptor
+except ImportError:
+    from tensor import Tensor
+    from model import validate_descriptor
 
 def execute(descriptor, inputs):
     descriptor=validate_descriptor(descriptor); values=dict(inputs)
