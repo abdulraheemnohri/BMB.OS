@@ -1,6 +1,7 @@
 """Tiny illustrative benchmark; results are not hardware-comparative."""
 import time
-from tensor import Tensor
+try: from .tensor import Tensor
+except ImportError: from tensor import Tensor
 if __name__=="__main__":
     n=32; a=Tensor.from_rows([[1.0]*n for _ in range(n)]); b=Tensor.from_rows([[1.0]*n for _ in range(n)])
     start=time.perf_counter(); a.matmul(b); elapsed=time.perf_counter()-start
