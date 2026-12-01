@@ -1,6 +1,7 @@
 #include "acpi_root.hpp"
 #include "acpi.hpp"
 #include <algorithm>
+#include <utility>
 namespace bmb::drivers::x86 {
 namespace {
 std::uint32_t read_u32_le(std::span<const std::byte> b,std::size_t p) noexcept {
@@ -10,12 +11,10 @@ std::uint32_t read_u32_le(std::span<const std::byte> b,std::size_t p) noexcept {
         (std::uint32_t(std::to_integer<std::uint8_t>(b[p+3]))<<24);
 }
 std::uint64_t read_u64_le(std::span<const std::byte> b,std::size_t p) noexcept {
- return std::uint64_t(read_u32_le(b,p)) |
-        (std::uint64_t(read_u32_le(b,p+4))<<32);
+ return std::uint64_t(read_u32_le(b,p)) | (std::uint64_t(read_u32_le(b,p+4))<<32);
 }
 }
-bool parse_acpi_root_table(std::span<const std::byte> b,
-                           std::vector<std::uint64_t>& out) noexcept {
+bool parse_acpi_root_table(std::span<const std::byte> b,std::vector<std::uint64_t>& out) noexcept {
  AcpiTable h;
  if(!parse_sdt_header(b,h)) return false;
  const bool xsdt=h.signature=="XSDT";
@@ -30,7 +29,6 @@ bool parse_acpi_root_table(std::span<const std::byte> b,
   if(address==0||std::find(parsed.begin(),parsed.end(),address)!=parsed.end()) return false;
   parsed.push_back(address);
  }
- out=std::move(parsed);
- return true;
+ out=std::move(parsed); return true;
 }
 }
