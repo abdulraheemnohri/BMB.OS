@@ -1,6 +1,27 @@
 #include "pci.hpp"
 #include <stdexcept>
 namespace bmb::drivers::x86 {
+std::optional<PciBar> decode_pci_bar(std::uint32_t low,std::optional<std::uint32_t> high) noexcept {
+ if(low==0||low==0xFFFFFFFFu) return std::nullopt;
+ PciBar bar{};
+ if(low&1u) {
+  bar.io_space=true;
+  bar.base=std::uint64_t(low&~std::uint32_t(3));
+  return bar;
+ }
+ const auto type=(low>>1)&3u;
+ bar.prefetchable=(low&8u)!=0;
+ if(type==3u) return std::nullopt;
+ if(type==2u) {
+  if(!high) return std::nullopt;
+  bar.is_64bit=true;
+  bar.base=(std::uint64_t(*high)<<32)|std::uint64_t(low&0xFFFFFFF0u);
+  return bar;
+ }
+ if(high) return std::nullopt;
+ bar.base=std::uint64_t(low&0xFFFFFFF0u);
+ return bar;
+}
 ConfigMechanism1::ConfigMechanism1(In8 a, In32 b, Out32 c):in8_(a),in32_(b),out32_(c) {
  if(!in8_||!in32_||!out32_) throw std::invalid_argument("PCI I/O callbacks are required");
 }
