@@ -76,12 +76,12 @@ def verified_release(manifest_url: str, signature_url: str, public_key: pathlib.
 
 def load_state(state_file: pathlib.Path) -> dict:
     if not state_file.exists():
-        return {"stable_slot": "A", "pending_slot": None, "version": "unknown"}
+        return {"stable_slot": "LEGACY", "pending_slot": None, "version": "unknown"}
     try:
         state = json.loads(state_file.read_text())
     except (OSError, json.JSONDecodeError) as exc:
         raise UpdateError(f"Cannot read updater state: {exc}") from exc
-    if state.get("stable_slot") not in ("A", "B"):
+    if state.get("stable_slot") not in ("A", "B", "LEGACY"):
         raise UpdateError("Invalid stable slot in state file")
     return state
 
@@ -109,7 +109,7 @@ menuentry 'BMB.OS slot B' --id bmbos-B {
 def install(data: dict, kernel: bytes, boot_root: pathlib.Path, state_file: pathlib.Path,
             grub_fragment: pathlib.Path, dry_run: bool = False) -> str:
     state = load_state(state_file)
-    target = "B" if state["stable_slot"] == "A" else "A"
+    target = "A" if state["stable_slot"] == "LEGACY" else ("B" if state["stable_slot"] == "A" else "A")
     slot = boot_root / "slots" / target
     if dry_run:
         print(f"DRY RUN: stage BMB.OS {data['version']} into slot {target}")
@@ -135,7 +135,7 @@ def install(data: dict, kernel: bytes, boot_root: pathlib.Path, state_file: path
 
 def main() -> int:
     p = argparse.ArgumentParser(description="BMB.OS signed A/B updater")
-    p.add_argument("command", choices=("check", "install", "mark-good", "status"))
+    p.add_argument("command", choices=("check", "download", "install", "mark-good", "status"))
     p.add_argument("--manifest-url", default=DEFAULT_MANIFEST)
     p.add_argument("--signature-url", default=DEFAULT_SIGNATURE)
     p.add_argument("--public-key", default="update-system/keys/release-public.pem")
@@ -161,6 +161,14 @@ def main() -> int:
         data, kernel = verified_release(a.manifest_url, a.signature_url, pathlib.Path(a.public_key))
         if a.command == "check":
             print(f"Verified BMB.OS {data['version']} ({len(kernel)} bytes, SHA-256 OK)")
+            return 0
+        if a.command == "download":
+            cache = pathlib.Path.home()/".cache"/"bmbos-update"/data["version"]
+            cache.mkdir(parents=True, exist_ok=True)
+            (cache/"manifest.json").write_bytes(fetch(a.manifest_url, MAX_MANIFEST))
+            (cache/"manifest.json.sig").write_bytes(fetch(a.signature_url, 4096))
+            (cache/"kernel.elf").write_bytes(kernel)
+            print(f"Verified release downloaded to {cache}; installation remains a separate action.")
             return 0
         if os.geteuid() != 0 and not a.dry_run:
             raise UpdateError("install requires root; use sudo")
