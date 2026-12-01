@@ -121,7 +121,7 @@ def ensure_grub_saved_default(defaults_file: pathlib.Path = pathlib.Path("/etc/d
             updated.append(line)
     if not found:
         updated.append('GRUB_DEFAULT=saved')
-    replacement = "\\n".join(updated) + "\\n"
+    replacement = "\n".join(updated) + "\n"
     backup = defaults_file.with_suffix(defaults_file.suffix + ".bmbos-backup")
     if not backup.exists():
         shutil.copy2(defaults_file, backup)
