@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "device_types": ["cpu", "gpu", "npu", "dsp"],
+  "operation_families": ["general", "tensor", "vision", "audio", "simulation"],
+  "precisions": ["fp32", "fp16", "bf16", "int8", "int4"],
+  "backends": ["cpu", "vulkan", "opencl", "cuda", "rocm", "level-zero", "qnn", "openvino", "litert", "onnxruntime"],
+  "policy": {"cpu_fallback_required": true, "auto_install_drivers": false, "firmware_updates": false}
+}
