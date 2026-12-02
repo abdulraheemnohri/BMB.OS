@@ -26,6 +26,7 @@ ctest --test-dir build/drivers --output-on-failure
 
 - `x86/physical_memory.*`: host-testable usable-RAM normalization and reservation subtraction. It handles overflow, clipping, overlap/adjacency merging, and leaves output unchanged on invalid input. It is not yet connected to the NASM kernel allocator; see `x86/PHYSICAL_MEMORY.md`.
 - `x86/page_frame_allocator.*`: host-testable 4 KiB physical frame allocator with contiguous/aligned allocation, exact-release checks, double-free protection and coalescing. Metadata only; no virtual mapping or live-kernel integration yet. See `x86/PAGE_FRAME_ALLOCATOR.md`.
+- `x86/paging.*`: host-testable x86-64 canonical-address/index helpers and validated 4 KiB PTE, 2 MiB PDE and CR3 encoders. No live page-table writes, TLB changes or control-register updates; see `x86/PAGING.md`.
 
 ## Driver roadmap
 1. PCI configuration-space access and resource enumeration in the x86-64 kernel.
