@@ -182,6 +182,10 @@ long_mode_start:
     ; Build & load minimal 32-entry exception IDT (catches any CPU fault cleanly)
     call    idt_setup_and_load
 
+    ; Validate the Multiboot hand-off before framebuffer or kernel code dereferences it.
+    ; Invalid metadata clears the magic, so optional framebuffer setup stays disabled.
+    call    validate_multiboot_info
+
     ; Check CPUID for XSAVE + AVX + FMA + AVX2 (AVX1=1: XSAVE + AVX + SSSE3 + SSE4.1)
     call    check_cpu_features
     mov     [rel g_has_avx2_fma], eax
@@ -197,6 +201,86 @@ long_mode_start:
     cli
     hlt
     jmp     .halt_forever
+
+; ----------------------------------------------------------------------------
+; Validate Multiboot 1 info pointers against the bootstrap 0..4 GiB identity map.
+; This checks structure/payload extents before fb_init or kernel_main reads them.
+; It cannot prove firmware-provided ranges are RAM; it prevents out-of-map and
+; arithmetic-overflow dereferences. Invalid input clears the magic.
+; ----------------------------------------------------------------------------
+validate_multiboot_info:
+    cmp     dword [rel g_mb_magic], MB_BOOTLOADER_MAGIC
+    jne     .bad
+
+    mov     eax, [rel g_mb_info]
+    test    eax, eax
+    jz      .bad
+    mov     rbx, rax
+    lea     rdx, [rbx + MBI_BASE_SIZE]
+    mov     rax, MB_PHYS_LIMIT
+    cmp     rdx, rax
+    ja      .bad
+
+    mov     r10d, [rbx + MBI_FLAGS]
+
+    ; Framebuffer fields are read through byte 117 by fb_init.
+    test    r10d, MBI_FLAG_FRAMEBUFFER
+    jz      .check_mmap
+    lea     rdx, [rbx + MBI_FB_MIN_SIZE]
+    cmp     rdx, rax
+    ja      .bad
+
+.check_mmap:
+    test    r10d, MBI_FLAG_MMAP
+    jz      .check_modules
+    mov     ecx, [rbx + MBI_MMAP_LENGTH]
+    cmp     ecx, MBI_MMAP_MIN_SIZE
+    jb      .bad
+    mov     eax, [rbx + MBI_MMAP_ADDR]
+    test    eax, eax
+    jz      .bad
+    mov     rdx, rax
+    add     rdx, rcx
+    jc      .bad
+    mov     rax, MB_PHYS_LIMIT
+    cmp     rdx, rax
+    ja      .bad
+
+.check_modules:
+    test    r10d, MBI_FLAG_MODULES
+    jz      .check_cmdline
+    mov     ecx, [rbx + MBI_MODS_COUNT]
+    test    ecx, ecx
+    jz      .bad
+    mov     eax, [rbx + MBI_MODS_ADDR]
+    test    eax, eax
+    jz      .bad
+    mov     rdx, rax
+    shl     rcx, 4
+    add     rdx, rcx
+    jc      .bad
+    mov     rax, MB_PHYS_LIMIT
+    cmp     rdx, rax
+    ja      .bad
+
+.check_cmdline:
+    test    r10d, MBI_FLAG_CMDLINE
+    jz      .valid
+    mov     eax, [rbx + MBI_CMDLINE]
+    test    eax, eax
+    jz      .bad
+    mov     rdx, rax
+    add     rdx, CMDLINE_BUF_SIZE
+    jc      .bad
+    mov     rax, MB_PHYS_LIMIT
+    cmp     rdx, rax
+    ja      .bad
+
+.valid:
+    ret
+.bad:
+    mov     dword [rel g_mb_magic], 0
+    ret
 
 ; ----------------------------------------------------------------------------
 ; uint32 check_cpu_features(void) -> eax = 1 if XSAVE+AVX+FMA+F16C+AVX2 supported

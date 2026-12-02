@@ -91,11 +91,32 @@ mem_init:
 
     mov     ebx, [rdi + MBI_MMAP_ADDR]  ; cur ptr (32-bit phys addr)
     mov     ebp, [rdi + MBI_MMAP_LENGTH]
+    test    ebx, ebx
+    jz      .mmap_invalid
+    cmp     ebp, MBI_MMAP_MIN_SIZE
+    jb      .mmap_invalid
     add     rbp, rbx                    ; end ptr
+    jc      .mmap_invalid
+    mov     rcx, MB_PHYS_LIMIT          ; imm32 cannot encode 0x100000000 in CMP r64, imm32
+    cmp     rbp, rcx
+    ja      .mmap_invalid
 
 .mmap_lp:
     cmp     rbx, rbp
     jae     .mmap_done
+    mov     rax, rbp
+    sub     rax, rbx                    ; bytes remaining
+    cmp     rax, MBI_MMAP_MIN_SIZE
+    jb      .mmap_invalid
+    mov     eax, [rbx]                  ; entry size excludes this dword
+    cmp     eax, 20
+    jb      .mmap_invalid
+    lea     rcx, [rax + 4]              ; total record bytes
+    mov     rdx, rbp
+    sub     rdx, rbx
+    cmp     rcx, rdx
+    ja      .mmap_invalid
+    lea     r11, [rbx + rcx]            ; validated next-record pointer
 
     ; Multiboot mmap entry:
     ;   [rbx + 0]  = uint32 size (size of entry excluding this 4-byte field)
@@ -108,8 +129,12 @@ mem_init:
 
     mov     r8,  [rbx + 4]              ; region start
     mov     r9,  [rbx + 12]             ; region length
-    add     [rel total_ram_bytes], r9
-    lea     r9,  [r8 + r9]              ; region end = start + length
+    mov     rax, [rel total_ram_bytes]
+    add     rax, r9
+    jc      .mmap_invalid
+    mov     [rel total_ram_bytes], rax
+    add     r9, r8                      ; region end = start + length
+    jc      .mmap_invalid
 
     ; Clamp to [min_floor, 0xF0000000)
     cmp     r8, r14
@@ -171,10 +196,16 @@ mem_init:
     mov     [rel g_heap_end], r9
 
 .mmap_next:
-    mov     eax, [rbx + 0]              ; entry size
-    add     rbx, rax
-    add     rbx, 4
+    mov     rbx, r11                    ; advance by the validated record size
     jmp     .mmap_lp
+
+.mmap_invalid:
+    ; Reject the entire malformed map; never continue with a partial heap.
+    xor     r15d, r15d
+    mov     qword [rel g_heap_base], 0
+    mov     qword [rel g_heap_end], 0
+    mov     qword [rel total_ram_bytes], 0
+    jmp     .mmap_done
 
 .fallback_mem_upper:
     ; Use MBI_MEM_UPPER (KiB above 1 MiB)

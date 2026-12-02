@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily BMB.OS signed update check and download
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=45m
+Persistent=true
+Unit=bmbos-update-download.service
+
+[Install]
+WantedBy=timers.target

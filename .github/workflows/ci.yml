@@ -32,6 +32,47 @@ jobs:
           sudo apt-get install -y --no-install-recommends nasm binutils file
       - name: make all
         run: make all
+      - name: Build and test native C++ engine
+        run: |
+          cmake -S ai-engine/native -B ai-engine/native/build
+          cmake --build ai-engine/native/build
+          ctest --test-dir ai-engine/native/build --output-on-failure
+          ai-engine/native/build/bmb_native_demo
+      - name: Build and test driver core
+        run: |
+          cmake -S drivers -B build/drivers
+          cmake --build build/drivers
+          ctest --test-dir build/drivers --output-on-failure
+      - name: Validate driver catalogue
+        run: python3 -m json.tool drivers/catalog/device-families.json > /dev/null
+      - name: Test transformer reference runtime
+        run: python3 -m unittest discover -s ai-engine/transformer/tests -v
+      - name: Transformer demo smoke test
+        run: python3 ai-engine/transformer/demo.py
+      - name: Test BMB.OS AI Engine reference implementation
+        run: python3 -m unittest discover -s ai-engine/tests -v
+      - name: AI Engine demo smoke test
+        run: python3 ai-engine/demo.py
+      - name: AI Engine benchmark smoke test
+        run: python3 ai-engine/benchmark.py
+      - name: Test signed update manager
+        run: python3 -m unittest discover -s update-system/tests -v
+      - name: Test native runtime discovery and adapter contract
+        run: python3 -m unittest discover -s compute-engine/runtime/tests -v
+      - name: Runtime inventory smoke test
+        run: python3 compute-engine/runtime/demo.py > /tmp/bmbos-runtime.json
+      - name: Test Universal Compute Engine scheduler
+        run: python3 -m unittest discover -s compute-engine/tests -v
+      - name: Validate compute capability schema
+        run: python3 -m json.tool compute-engine/capabilities.json > /dev/null
+      - name: Scheduler demo smoke test
+        run: python3 compute-engine/scheduler.py --demo
+      - name: Test universal hardware inventory
+        run: python3 -m unittest discover -s hardware-support/tests -v
+      - name: Validate hardware support matrix
+        run: python3 -m json.tool hardware-support/support-matrix.json > /dev/null
+      - name: Smoke-test hardware inventory CLI
+        run: python3 hardware-support/probe.py --json > /tmp/bmbos-hardware.json
       - name: make check-all
         run: make check-all
       - name: Build Phase 6 (06-zero-app-os, pure NASM)
@@ -39,12 +80,12 @@ jobs:
           make -C 06-zero-app-os
           test -f 06-zero-app-os/build/zero-app-os.elf
           ls -lh 06-zero-app-os/build/zero-app-os.elf
-      - name: Kernel is a valid Multiboot 1 image
+      - name: Test dependency-free Multiboot 1 validator
         run: |
-          sudo apt-get install -y --no-install-recommends grub-common
-          grub-file --is-x86-multiboot build/asm-llm-os.elf
-          grub-file --is-x86-multiboot 06-zero-app-os/build/zero-app-os.elf
-          echo "multiboot headers OK"
+          python3 -m unittest discover -s scripts/tests -v
+          python3 scripts/check_multiboot1.py \
+            build/asm-llm-os.elf \
+            06-zero-app-os/build/zero-app-os.elf
 
   # Boot the bare-metal OS in QEMU with KVM and check the serial output.
   # Default: Qwen3-0.6B. Qwen3-1.7B is added only for a manual workflow_dispatch run.

@@ -188,7 +188,7 @@ Pass via QEMU `-append "..."`, `make os-run CMDLINE='...'`, or `make os-iso CMDL
 
 Phase 2 compiles the exact same `shared/math.asm`, `shared/matmul.asm`, `shared/tokenizer.asm`, and `shared/transformer.asm` with `-DBARE_METAL -DFAST_Q8=$(FAST_Q8)` and pairs them with 4,167 lines of bare-metal OS code:
 
-- **Boot & Long Mode (`boot.asm`, `linker.ld`):** verifies Multiboot 1 magic (`0x2BADB002`), zeroes `.bss`, builds 4-level 2 MiB huge-page identity tables covering `0..4 GiB` (with `0xFE000000..0xFFFFFFFF` marked Strong Uncacheable for Local APIC MMIO), enters 64-bit Long Mode, installs a 32-entry exception IDT, verifies `XSAVE + AVX + AVX2 + FMA + F16C` via CPUID, and initializes `CR0`/`CR4`/`XCR0=7`/`MXCSR`.
+- **Boot & Long Mode (`boot.asm`, `linker.ld`):** verifies Multiboot 1 magic (`0x2BADB002`) and validates the fixed info-structure extent plus flagged framebuffer, memory-map, module-table and command-line pointer ranges against the bootstrap `0..4 GiB` identity map before any optional framebuffer/kernel dereference. The runtime allocator independently validates each variable-sized memory-map record and rejects the entire map on truncation, undersized records or address arithmetic overflow. The boot path zeroes `.bss`, builds 4-level 2 MiB huge-page identity tables covering `0..4 GiB` (with `0xFE000000..0xFFFFFFFF` marked Strong Uncacheable for Local APIC MMIO), enters 64-bit Long Mode, installs a 32-entry exception IDT, verifies `XSAVE + AVX + AVX2 + FMA + F16C` via CPUID, and initializes `CR0`/`CR4`/`XCR0=7`/`MXCSR`.
 - **Zero-Copy Weights & Physical Arena (`runtime.asm`):** binds the `.asmbin` (v2 FP16 scales or v1 FP32 scales) Multiboot module directly at its physical address (validating `"ASML"` magic) and carves the 449 MiB KV-cache + scratch arena from the largest usable Multiboot memory-map region, zeroing it with AVX2.
 - **Bare-Metal SMP (`smp.asm`):** parses ACPI RSDP -> RSDT/XSDT -> MADT (`"APIC"`) with a Local APIC broadcast fallback, installs a position-independent 16->32->64-bit trampoline at `0x8000`, wakes all AP cores via Local APIC `INIT-SIPI-SIPI`, enables AVX2/FMA/MXCSR identically on every core, and dispatches both `matmul_q8_0` and `gqa_attn_range` (`FAST_Q8=1`) with a lock-free cache-line-isolated spin-barrier.
 - **Hardware Drivers (`drivers.asm`):**
@@ -230,3 +230,10 @@ All 5 parity prompts (English technical, English concise, Russian UTF-8, arithme
 |---|---:|---:|---:|---:|
 | CPU cache explanation (3 sentences) | 25 | 52 | 286.20 ms (**87.35 tok/s**) | 920.15 ms (**55.43 tok/s**) |
 | Alice & Bob apples word problem | 39 | 96 | 446.86 ms (**87.28 tok/s**) | 1770.49 ms (**53.66 tok/s**) |
+
+## Physical-memory and QEMU smoke-test hardening (new)
+
+- Fixed the 4 GiB Multiboot mmap upper-bound check in `runtime.asm`. x86-64 `CMP r64, imm32` sign-extends its 32-bit immediate; the previous `0x100000000` immediate could not be encoded and NASM warned that it was out of range. The check now loads the 64-bit limit into a register before comparing. This caused the QEMU banner boot to reject the otherwise valid map and report insufficient free physical RAM.
+- Added a host-testable physical-memory range planner under `drivers/x86/physical_memory.*`. It filters to Multiboot type-1 RAM, checks arithmetic, clips to an exclusive physical limit, merges overlaps/adjacency, and subtracts explicit reservations.
+- Added tests for split ranges, overlapping reservations, firmware-reserved types, clipping, empty ranges, and overflow with unchanged output on failure.
+- Boundary: the C++ planner is not yet wired into the NASM bump allocator. Kernel image, Multiboot info/map, module table/payloads, framebuffer and firmware reservations must be derived and validated before integration; no arbitrary physical mapping is introduced by this change.

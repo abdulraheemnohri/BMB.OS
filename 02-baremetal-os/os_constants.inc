@@ -21,6 +21,14 @@
 %define MBI_MMAP_LENGTH     44
 %define MBI_MMAP_ADDR       48
 
+%define MBI_BASE_SIZE       52
+%define MBI_FB_MIN_SIZE     120
+%define MBI_MMAP_MIN_SIZE   24
+%define MBI_FLAG_CMDLINE    0x00000004
+%define MBI_FLAG_MODULES    0x00000008
+%define MBI_FLAG_MMAP       0x00000040
+%define MB_PHYS_LIMIT       0x100000000
+
 ; Multiboot 1 framebuffer info (valid when MBI flags bit 12 is set)
 %define MBI_FLAG_FRAMEBUFFER 0x00001000
 %define MBI_FB_ADDR         88              ; uint64

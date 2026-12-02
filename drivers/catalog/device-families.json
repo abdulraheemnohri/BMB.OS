@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "status_policy": "catalogue-is-not-driver-certification",
+  "families": [
+    {"name":"QEMU virtio block","bus":"pci","vendor":"1af4","device":"1001","implementation":"not-yet-implemented"},
+    {"name":"QEMU virtio network","bus":"pci","vendor":"1af4","device":"1000","implementation":"not-yet-implemented"},
+    {"name":"QEMU virtio GPU","bus":"pci","vendor":"1af4","device":"1050","implementation":"not-yet-implemented"},
+    {"name":"Intel NVMe controllers","bus":"pci","vendor":"8086","device":"wildcard","implementation":"not-yet-implemented"},
+    {"name":"AHCI SATA controllers","bus":"pci","vendor":"class-code-01","device":"subclass-06","implementation":"not-yet-implemented"},
+    {"name":"USB xHCI controllers","bus":"pci","vendor":"class-code-0c","device":"subclass-03","implementation":"not-yet-implemented"}
+  ]
+}

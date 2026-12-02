@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "policy": "detect-then-select-available-backend",
+  "architectures": [
+    {"id":"x86_64","vendors":["Intel","AMD"],"native_bmbos_boot":"existing-phase-2-multiboot1"},
+    {"id":"aarch64","vendors":["Arm ecosystem","Qualcomm","MediaTek","Samsung","Apple","Ampere","NXP","Rockchip"],"native_bmbos_boot":"planned-separate-port"},
+    {"id":"riscv64","vendors":["RISC-V ecosystem"],"native_bmbos_boot":"planned-separate-port"},
+    {"id":"powerpc64","vendors":["IBM","OpenPOWER ecosystem"],"native_bmbos_boot":"not-implemented"},
+    {"id":"s390x","vendors":["IBM"],"native_bmbos_boot":"not-implemented"},
+    {"id":"loongarch64","vendors":["Loongson"],"native_bmbos_boot":"not-implemented"}
+  ],
+  "gpu_backends": ["vulkan","opencl","cuda","rocm","level-zero","mesa","vendor-mobile-gpu"],
+  "npu_backends": ["qualcomm-qnn-qairt","intel-openvino-npu","amd-ryzen-ai","arm-ethos","mediatek-apu","samsung-npu","rockchip-rknpu","apple-neural-engine","hailo","coral-edgetpu"],
+  "network_classes": ["ethernet","wifi","bluetooth","wwan-lte","wwan-5g","usb-network","virtual-nic","rdma","can"],
+  "safety": {"probe_read_only":true,"cpu_fallback_required":true,"automatic_driver_install":false,"firmware_flash":false}
+}

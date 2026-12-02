@@ -1,0 +1,14 @@
+[Unit]
+Description=Download and verify the latest signed BMB.OS release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/BMB.OS
+ExecStart=/usr/bin/python3 /opt/BMB.OS/update-system/bmbos_update.py download --public-key /opt/BMB.OS/update-system/keys/release-public.pem
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/root/.cache/bmbos-update
