@@ -97,7 +97,8 @@ mem_init:
     jb      .mmap_invalid
     add     rbp, rbx                    ; end ptr
     jc      .mmap_invalid
-    cmp     rbp, MB_PHYS_LIMIT
+    mov     rcx, MB_PHYS_LIMIT          ; imm32 cannot encode 0x100000000 in CMP r64, imm32
+    cmp     rbp, rcx
     ja      .mmap_invalid
 
 .mmap_lp:
