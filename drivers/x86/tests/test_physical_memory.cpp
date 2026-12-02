@@ -34,7 +34,7 @@ int main() {
         assert(usable.size() == 3);
         assert(usable[0].base == 0x1000 && usable[0].length == 0x3000);
         assert(usable[1].base == 0x5000 && usable[1].length == 0x5000);
-        assert(usable[2].base == 0xB000 && usable[2].length == 0x5000);
+        assert(usable[2].base == 0xF000 && usable[2].length == 0x1000);
     }
     {
         const std::vector<PhysicalMemoryReservation> none;
