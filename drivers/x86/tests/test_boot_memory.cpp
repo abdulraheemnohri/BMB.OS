@@ -38,11 +38,10 @@ int main() {
         {0xFFF000, 0x3000}, {}, {}, {}, {}, {0x20000000, 0x1000}
     };
     assert(build_boot_memory_reservations(edge, 0x1000000, clipped));
-    assert(clipped.size() == 3);
-    assert(clipped[1].base == 0xFFF000 && clipped[1].length == 0x1000);
-    assert(clipped[2].base == 0x20000000 || clipped[2].length == 0); // outside limit omitted
     // Framebuffer lies outside the limit, so only low memory and kernel remain.
     assert(clipped.size() == 2);
+    assert(clipped[0].base == 0 && clipped[0].length == 0x100000);
+    assert(clipped[1].base == 0xFFF000 && clipped[1].length == 0x1000);
 
     std::vector<PhysicalMemoryReservation> unchanged{{0xAA, 0xBB}};
     BootMemoryLayout invalid{
