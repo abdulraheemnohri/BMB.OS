@@ -25,6 +25,7 @@ ctest --test-dir build/drivers --output-on-failure
 - `x86/boot_memory.*`: explicit reservation builder for low memory, kernel image, Multiboot info/map, module descriptors/payloads and framebuffer. It is host-testable and not yet wired into the live allocator; see `x86/BOOT_MEMORY.md`.
 
 - `x86/physical_memory.*`: host-testable usable-RAM normalization and reservation subtraction. It handles overflow, clipping, overlap/adjacency merging, and leaves output unchanged on invalid input. It is not yet connected to the NASM kernel allocator; see `x86/PHYSICAL_MEMORY.md`.
+- `x86/page_frame_allocator.*`: host-testable 4 KiB physical frame allocator with contiguous/aligned allocation, exact-release checks, double-free protection and coalescing. Metadata only; no virtual mapping or live-kernel integration yet. See `x86/PAGE_FRAME_ALLOCATOR.md`.
 
 ## Driver roadmap
 1. PCI configuration-space access and resource enumeration in the x86-64 kernel.
