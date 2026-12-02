@@ -21,6 +21,9 @@ cmake --build build/drivers
 ctest --test-dir build/drivers --output-on-failure
 ```
 
+
+- `x86/physical_memory.*`: host-testable usable-RAM normalization and reservation subtraction. It handles overflow, clipping, overlap/adjacency merging, and leaves output unchanged on invalid input. It is not yet connected to the NASM kernel allocator; see `x86/PHYSICAL_MEMORY.md`.
+
 ## Driver roadmap
 1. PCI configuration-space access and resource enumeration in the x86-64 kernel.
 2. Interrupt controller and timer drivers (PIC compatibility, APIC, HPET/TSC).
