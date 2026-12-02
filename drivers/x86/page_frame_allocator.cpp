@@ -52,7 +52,7 @@ bool PageFrameAllocator::allocate(std::uint64_t count, std::uint64_t alignment_p
     for (std::size_t i = 0; i < free_.size(); ++i) {
         std::uint64_t start{};
         if (!align_up(free_[i].begin, alignment_pages, start) ||
-            count > free_[i].end - start || start > free_[i].end) continue;
+            start > free_[i].end || count > free_[i].end - start) continue;
         const auto end = start + count;
         const auto original = free_[i];
         std::vector<FrameRange> replacement;
