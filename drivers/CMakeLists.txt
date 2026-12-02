@@ -13,6 +13,7 @@ add_library(bmb_driver_core
   x86/multiboot.cpp
   x86/physical_memory.cpp
   x86/boot_memory.cpp
+  x86/page_frame_allocator.cpp
 )
 target_include_directories(bmb_driver_core PUBLIC core x86)
 add_executable(bmb_driver_tests tests/test_registry.cpp)
@@ -30,6 +31,8 @@ target_link_libraries(bmb_x86_acpi_scan_tests PRIVATE bmb_driver_core)
 add_executable(bmb_x86_multiboot_tests x86/tests/test_multiboot.cpp)
 add_executable(bmb_x86_physical_memory_tests x86/tests/test_physical_memory.cpp)
 add_executable(bmb_x86_boot_memory_tests x86/tests/test_boot_memory.cpp)
+add_executable(bmb_x86_page_frame_allocator_tests x86/tests/test_page_frame_allocator.cpp)
+target_link_libraries(bmb_x86_page_frame_allocator_tests PRIVATE bmb_driver_core)
 target_link_libraries(bmb_x86_boot_memory_tests PRIVATE bmb_driver_core)
 target_link_libraries(bmb_x86_physical_memory_tests PRIVATE bmb_driver_core)
 target_link_libraries(bmb_x86_multiboot_tests PRIVATE bmb_driver_core)
@@ -43,3 +46,4 @@ add_test(NAME bmb_x86_acpi_scan_tests COMMAND bmb_x86_acpi_scan_tests)
 add_test(NAME bmb_x86_multiboot_tests COMMAND bmb_x86_multiboot_tests)
 add_test(NAME bmb_x86_physical_memory_tests COMMAND bmb_x86_physical_memory_tests)
 add_test(NAME bmb_x86_boot_memory_tests COMMAND bmb_x86_boot_memory_tests)
+add_test(NAME bmb_x86_page_frame_allocator_tests COMMAND bmb_x86_page_frame_allocator_tests)
