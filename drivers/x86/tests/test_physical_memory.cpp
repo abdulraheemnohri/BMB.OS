@@ -19,9 +19,10 @@ int main() {
             {0x2000, 0x1000}, {0x5000, 0x2000}, {0x7000, 0x1000}};
         std::vector<PhysicalMemoryRange> usable;
         assert(build_usable_physical_ranges(firmware, reservations, 0x10000, usable));
-        assert(usable.size() == 2);
+        assert(usable.size() == 3);
         assert(usable[0].base == 0x1000 && usable[0].length == 0x1000);
-        assert(usable[1].base == 0x8000 && usable[1].length == 0x1000);
+        assert(usable[1].base == 0x3000 && usable[1].length == 0x2000);
+        assert(usable[2].base == 0x8000 && usable[2].length == 0x1000);
     }
     {
         const std::vector<MultibootMemoryRegion> firmware{
