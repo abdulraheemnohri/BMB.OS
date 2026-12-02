@@ -230,3 +230,10 @@ All 5 parity prompts (English technical, English concise, Russian UTF-8, arithme
 |---|---:|---:|---:|---:|
 | CPU cache explanation (3 sentences) | 25 | 52 | 286.20 ms (**87.35 tok/s**) | 920.15 ms (**55.43 tok/s**) |
 | Alice & Bob apples word problem | 39 | 96 | 446.86 ms (**87.28 tok/s**) | 1770.49 ms (**53.66 tok/s**) |
+
+## Physical-memory and QEMU smoke-test hardening (new)
+
+- Fixed the 4 GiB Multiboot mmap upper-bound check in `runtime.asm`. x86-64 `CMP r64, imm32` sign-extends its 32-bit immediate; the previous `0x100000000` immediate could not be encoded and NASM warned that it was out of range. The check now loads the 64-bit limit into a register before comparing. This caused the QEMU banner boot to reject the otherwise valid map and report insufficient free physical RAM.
+- Added a host-testable physical-memory range planner under `drivers/x86/physical_memory.*`. It filters to Multiboot type-1 RAM, checks arithmetic, clips to an exclusive physical limit, merges overlaps/adjacency, and subtracts explicit reservations.
+- Added tests for split ranges, overlapping reservations, firmware-reserved types, clipping, empty ranges, and overflow with unchanged output on failure.
+- Boundary: the C++ planner is not yet wired into the NASM bump allocator. Kernel image, Multiboot info/map, module table/payloads, framebuffer and firmware reservations must be derived and validated before integration; no arbitrary physical mapping is introduced by this change.
